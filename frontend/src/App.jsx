@@ -275,7 +275,7 @@ export default function App() {
             </div>
             <div className="min-w-0">
               <div className="text-sm font-bold text-white leading-tight truncate">
-                QL Thiết Bị H3
+                QL Thiết Bị
               </div>
             </div>
           </div>
