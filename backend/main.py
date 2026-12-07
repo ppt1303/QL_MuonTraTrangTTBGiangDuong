@@ -11,10 +11,7 @@ from api.incidents import router as incidents_router
 from api.logs import router as logs_router
 from api.tkb import router as tkb_router
 
-app = FastAPI(
-    title="Hệ Thống Quản Lý Mượn - Đổi - Trả Trang Thiết Bị Giảng Đường H3",
-    version="1.0.0",
-)
+app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,

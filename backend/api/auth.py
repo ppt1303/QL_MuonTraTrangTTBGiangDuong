@@ -20,7 +20,7 @@ router = APIRouter(prefix="/api/auth", tags=["Auth"])
 
 @router.post("/login", response_model=LoginResponse)
 def login(body: LoginRequest, db: Session = Depends(get_db)):
-    ma_nv = body.maNV.strip().upper()
+    ma_nv = body.maNV.strip()
     mat_khau = body.matKhau
 
     if not ma_nv or not mat_khau:
