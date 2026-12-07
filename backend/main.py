@@ -2,17 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import uvicorn
 
-from api.accounts import router as accounts_router
-from api.auth import router as auth_router
-from api.borrow import router as borrow_router
-from api.dashboard import router as dashboard_router
-from api.equipment import router as equipment_router
-from api.incidents import router as incidents_router
-from api.logs import router as logs_router
-from api.tkb import router as tkb_router
+from api import accounts, auth, borrow, dashboard, equipment, incidents, logs, tkb
 
 app = FastAPI()
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -21,15 +13,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth_router)
-app.include_router(dashboard_router)
-app.include_router(equipment_router)
-app.include_router(borrow_router)
-app.include_router(tkb_router)
-app.include_router(incidents_router)
-app.include_router(logs_router)
-app.include_router(accounts_router)
-
+for module in (auth, dashboard, equipment, borrow, tkb, incidents, logs, accounts):
+    app.include_router(module.router)
 
 if __name__ == "__main__":
     uvicorn.run(app, host="localhost", port=8000)

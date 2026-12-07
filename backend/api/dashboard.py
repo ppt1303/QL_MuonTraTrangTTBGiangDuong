@@ -1,5 +1,3 @@
-from typing import Any, Dict
-
 from fastapi import APIRouter, Depends
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -12,10 +10,7 @@ router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 
 
 @router.get("/summary", response_model=DashboardSummaryResponse)
-def get_dashboard_summary(
-    _: Dict[str, Any] = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
+def get_dashboard_summary(_: dict = Depends(get_current_user), db: Session = Depends(get_db)):
     row = db.execute(
         text(
             """
@@ -29,12 +24,4 @@ def get_dashboard_summary(
             """
         )
     ).fetchone()
-
-    return DashboardSummaryResponse(
-        readyCount=int(row.readyCount or 0),
-        borrowedCount=int(row.borrowedCount or 0),
-        todayBorrowRequestsCount=int(row.todayBorrowRequestsCount or 0),
-        brokenOrMaintenanceCount=int(row.brokenOrMaintenanceCount or 0),
-        activeLoansCount=int(row.activeLoansCount or 0),
-        openIncidentsCount=int(row.openIncidentsCount or 0),
-    )
+    return {k: int(v or 0) for k, v in row._mapping.items()}

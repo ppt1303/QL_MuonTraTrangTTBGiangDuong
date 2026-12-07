@@ -1,192 +1,94 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createCategory, deleteCategory, getCategories } from '../../services/api.js'
+
+const INPUT = 'border border-slate-300 rounded px-2.5 py-1.5 text-xs'
 
 export default function LoaiThietBi({ onChanged, onToast }) {
   const [loai, setLoai] = useState([])
   const [loading, setLoading] = useState(true)
-  const [maLoai, setMaLoai] = useState('')
-  const [tenLoai, setTenLoai] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-
-  const notify = useCallback(
-    (msg, type = 'success') => {
-      if (onToast) onToast(msg, type)
-    },
-    [onToast]
-  )
-
-  const loadCategories = useCallback(async () => {
-    try {
-      const data = await getCategories()
-      setLoai(data)
-    } catch (err) {
-      notify(err.message || 'Không thể tải danh sách loại thiết bị.', 'error')
-    } finally {
-      setLoading(false)
-    }
-  }, [notify])
+  const [reloadKey, setReloadKey] = useState(0)
+  const [form, setForm] = useState({ maLoai: '', tenLoai: '' })
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     let cancelled = false
     getCategories()
-      .then((data) => {
-        if (!cancelled) setLoai(data)
-      })
-      .catch((err) => {
-        if (!cancelled) notify(err.message || 'Không thể tải danh sách loại thiết bị.', 'error')
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [notify])
+      .then((data) => { if (!cancelled) setLoai(data) })
+      .catch((err) => { if (!cancelled) onToast?.(err.message, 'error') })
+      .finally(() => { if (!cancelled) setLoading(false) })
+    return () => { cancelled = true }
+  }, [reloadKey, onToast])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    if (isSubmitting) return
-
-    const cleanMa = maLoai.trim().toUpperCase()
-    const cleanTen = tenLoai.trim()
-    if (!cleanMa || !cleanTen) {
-      notify('Vui lòng nhập đầy đủ Mã loại và Tên loại thiết bị.', 'error')
-      return
-    }
-
-    setIsSubmitting(true)
+    if (busy) return
+    setBusy(true)
     try {
-      await createCategory({ maLoai: cleanMa, tenLoai: cleanTen })
-      setMaLoai('')
-      setTenLoai('')
-      await loadCategories()
-      if (onChanged) onChanged()
-      notify(`Đã thêm loại thiết bị ${cleanMa} — ${cleanTen}.`)
+      const created = await createCategory(form)
+      setForm({ maLoai: '', tenLoai: '' })
+      setReloadKey((k) => k + 1)
+      onChanged?.()
+      onToast?.(`Đã thêm ${created.MaLoai} — ${created.TenLoai}.`)
     } catch (err) {
-      notify(err.message || 'Không thể thêm loại thiết bị.', 'error')
+      onToast?.(err.message, 'error')
     } finally {
-      setIsSubmitting(false)
+      setBusy(false)
     }
   }
 
-  const handleDelete = async (targetMaLoai) => {
+  const handleDelete = async (maLoai) => {
     try {
-      await deleteCategory(targetMaLoai)
-      await loadCategories()
-      if (onChanged) onChanged()
-      notify(`Đã xóa loại thiết bị ${targetMaLoai}.`, 'warning')
+      const res = await deleteCategory(maLoai)
+      setReloadKey((k) => k + 1)
+      onChanged?.()
+      onToast?.(res.message, 'warning')
     } catch (err) {
-      notify(err.message || 'Không thể xóa loại thiết bị.', 'error')
+      onToast?.(err.message, 'error')
     }
   }
-
-  const nextPlaceholder = `L${String(loai.length + 1).padStart(2, '0')}`
 
   return (
-    <section className="space-y-6">
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-100 bg-slate-50/70">
-          <h2 className="text-sm font-semibold text-slate-900">Thêm loại thiết bị</h2>
-        </div>
-        <form onSubmit={handleSubmit} className="p-5 space-y-3.5 text-xs" noValidate>
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div className="sm:col-span-3">
-              <label htmlFor="adm-maloai" className="block font-medium text-slate-700 mb-1">
-                Mã loại *
-              </label>
-              <input
-                id="adm-maloai"
-                type="text"
-                placeholder={nextPlaceholder}
-                value={maLoai}
-                onChange={(e) => setMaLoai(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div className="sm:col-span-6">
-              <label htmlFor="adm-tenloai" className="block font-medium text-slate-700 mb-1">
-                Tên loại thiết bị *
-              </label>
-              <input
-                id="adm-tenloai"
-                type="text"
-                placeholder="Tên loại thiết bị"
-                value={tenLoai}
-                onChange={(e) => setTenLoai(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
-            <div className="sm:col-span-3">
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full py-2 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold transition-colors"
-              >
-                {isSubmitting ? 'Đang thêm…' : 'Thêm loại'}
-              </button>
-            </div>
-          </div>
-        </form>
-      </div>
+    <div className="space-y-4">
+      <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-lg p-3 flex flex-wrap gap-2 items-center" noValidate>
+        <input type="text" placeholder="Mã loại" value={form.maLoai} onChange={(e) => setForm((f) => ({ ...f, maLoai: e.target.value }))} className={`${INPUT} w-32`} />
+        <input type="text" placeholder="Tên loại thiết bị" value={form.tenLoai} onChange={(e) => setForm((f) => ({ ...f, tenLoai: e.target.value }))} className={`${INPUT} flex-1 min-w-48`} />
+        <button type="submit" disabled={busy} className="px-3 py-1.5 rounded bg-slate-900 text-white text-xs font-medium disabled:opacity-60">
+          {busy ? 'Đang thêm…' : 'Thêm loại'}
+        </button>
+      </form>
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-100">
-          <h2 className="text-sm font-semibold text-slate-900">Danh sách loại thiết bị</h2>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                <th className="py-3 px-4">Mã loại</th>
-                <th className="py-3 px-4">Tên loại thiết bị</th>
-                <th className="py-3 px-4">Số lượng thiết bị</th>
-                <th className="py-3 px-4 text-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? (
-                <tr>
-                  <td colSpan={4} className="py-6 text-center text-slate-400">
-                    Đang tải danh sách loại thiết bị…
+      <div className="bg-white border border-slate-200 rounded-lg overflow-x-auto">
+        <table className="w-full text-left text-xs">
+          <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+            <tr>
+              <th className="p-2.5">Mã loại</th>
+              <th className="p-2.5">Tên loại</th>
+              <th className="p-2.5">Số lượng</th>
+              <th className="p-2.5 text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {loading ? (
+              <tr><td colSpan={4} className="p-4 text-center text-slate-400">Đang tải…</td></tr>
+            ) : loai.length === 0 ? (
+              <tr><td colSpan={4} className="p-4 text-center text-slate-400">Chưa có dữ liệu.</td></tr>
+            ) : (
+              loai.map((l) => (
+                <tr key={l.MaLoai}>
+                  <td className="p-2.5 font-mono font-medium">{l.MaLoai}</td>
+                  <td className="p-2.5">{l.TenLoai}</td>
+                  <td className="p-2.5">{l.SoLuongThietBi}</td>
+                  <td className="p-2.5 text-right">
+                    <button type="button" onClick={() => handleDelete(l.MaLoai)} className="px-2 py-1 rounded border border-rose-200 text-rose-700 hover:bg-rose-50">
+                      Xóa
+                    </button>
                   </td>
                 </tr>
-              ) : loai.length === 0 ? (
-                <tr>
-                  <td colSpan={4} className="py-6 text-center text-slate-400">
-                    Chưa có loại thiết bị nào.
-                  </td>
-                </tr>
-              ) : (
-                loai.map((l) => {
-                  const count = Number(l.SoLuongThietBi || 0)
-                  const inUse = count > 0
-                  return (
-                    <tr key={l.MaLoai} className="hover:bg-slate-50/70">
-                      <td className="py-3 px-4 font-mono font-semibold text-blue-700">{l.MaLoai}</td>
-                      <td className="py-3 px-4 font-medium text-slate-900">{l.TenLoai}</td>
-                      <td className="py-3 px-4 text-slate-600">{count} thiết bị</td>
-                      <td className="py-3 px-4 text-right">
-                        <button
-                          type="button"
-                          disabled={inUse}
-                          onClick={() => handleDelete(l.MaLoai)}
-                          className={`px-2.5 py-1 rounded border font-medium ${
-                            inUse
-                              ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                              : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border-rose-200'
-                          }`}
-                        >
-                          Xóa
-                        </button>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
-    </section>
+    </div>
   )
 }

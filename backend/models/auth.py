@@ -1,19 +1,16 @@
-from typing import Optional
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from pydantic import BaseModel
 
 
 class LoginRequest(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    maNV: str = Field(validation_alias=AliasChoices("maNV", "MaNV", "username"))
-    matKhau: str = Field(validation_alias=AliasChoices("matKhau", "MatKhau", "password"))
+    maNV: str
+    matKhau: str
 
 
 class UserProfile(BaseModel):
     MaNV: str
     Ten: str
     ChucVu: str
-    SDT: Optional[str] = None
+    SDT: str | None = None
     LaAdmin: bool
 
 

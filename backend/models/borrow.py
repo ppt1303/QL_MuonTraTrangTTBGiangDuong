@@ -1,41 +1,29 @@
-from typing import List, Optional
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from pydantic import BaseModel
 
 
 class BorrowEquipmentItem(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    maTB: str = Field(validation_alias=AliasChoices("maTB", "MaTB"))
-    ghiChu: Optional[str] = Field(default="", validation_alias=AliasChoices("ghiChu", "GhiChu"))
+    maTB: str
+    ghiChu: str | None = ""
 
 
 class CreateBorrowRequest(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    maHV: str = Field(validation_alias=AliasChoices("maHV", "MaHV"))
-    ten: Optional[str] = Field(default=None, validation_alias=AliasChoices("ten", "Ten", "tenHV", "TenHV"))
-    maLop: Optional[str] = Field(default=None, validation_alias=AliasChoices("maLop", "MaLop"))
-    donVi: Optional[str] = Field(default=None, validation_alias=AliasChoices("donVi", "DonVi"))
-    sdt: Optional[str] = Field(default=None, validation_alias=AliasChoices("sdt", "SDT"))
-    maPhong: str = Field(validation_alias=AliasChoices("maPhong", "MaPhong"))
-    ghiChu: Optional[str] = Field(default="", validation_alias=AliasChoices("ghiChu", "GhiChu"))
-    thietBi: List[BorrowEquipmentItem] = Field(validation_alias=AliasChoices("thietBi", "ThietBi"))
+    maHV: str
+    ten: str | None = None
+    maLop: str | None = None
+    donVi: str | None = None
+    sdt: str | None = None
+    maPhong: str
+    ghiChu: str | None = ""
+    thietBi: list[BorrowEquipmentItem]
 
 
 class ExchangeEquipmentRequest(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    maTB_Cu: str = Field(validation_alias=AliasChoices("maTB_Cu", "MaTB_Cu"))
-    maTB_Moi: str = Field(validation_alias=AliasChoices("maTB_Moi", "MaTB_Moi"))
-    lyDo: str = Field(validation_alias=AliasChoices("lyDo", "LyDo"))
-    trangThaiTB_Cu: str = Field(
-        default="Hỏng",
-        validation_alias=AliasChoices("trangThaiTB_Cu", "TrangThaiTB_Cu"),
-    )
+    maTB_Cu: str
+    maTB_Moi: str
+    lyDo: str
+    trangThaiTB_Cu: str = "Hỏng"
 
 
 class ReturnEquipmentRequest(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    maTB: str = Field(validation_alias=AliasChoices("maTB", "MaTB"))
-    ghiChu: Optional[str] = Field(default=None, validation_alias=AliasChoices("ghiChu", "GhiChu"))
+    maTB: str
+    ghiChu: str | None = None

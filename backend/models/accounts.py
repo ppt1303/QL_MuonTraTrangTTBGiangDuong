@@ -1,28 +1,18 @@
-from typing import Optional
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from pydantic import BaseModel
 
 
 class CreateAccountRequest(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    maNV: str = Field(validation_alias=AliasChoices("maNV", "MaNV"))
-    ten: str = Field(validation_alias=AliasChoices("ten", "Ten"))
-    chucVu: str = Field(validation_alias=AliasChoices("chucVu", "ChucVu"))
-    sdt: Optional[str] = Field(default="", validation_alias=AliasChoices("sdt", "SDT"))
-    matKhau: str = Field(validation_alias=AliasChoices("matKhau", "MatKhau"))
-    laAdmin: bool = Field(default=False, validation_alias=AliasChoices("laAdmin", "LaAdmin"))
+    maNV: str
+    ten: str
+    chucVu: str
+    sdt: str | None = ""
+    matKhau: str
+    laAdmin: bool = False
 
 
 class UpdateRoleRequest(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    laAdmin: bool = Field(validation_alias=AliasChoices("laAdmin", "LaAdmin"))
+    laAdmin: bool
 
 
 class ResetPasswordRequest(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-
-    matKhauMoi: str = Field(
-        default="123456",
-        validation_alias=AliasChoices("matKhauMoi", "MatKhauMoi", "matKhau", "MatKhau"),
-    )
+    matKhauMoi: str = "123456"
