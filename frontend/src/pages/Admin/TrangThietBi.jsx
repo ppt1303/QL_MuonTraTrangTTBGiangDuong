@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import StatusBadge from '../../components/StatusBadge.jsx'
-import { getLoaiName } from '../../data/initialData.js'
+import { getLoaiName } from '../../utils/display.js'
 import {
   createEquipment,
   deleteEquipment,

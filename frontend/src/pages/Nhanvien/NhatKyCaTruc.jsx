@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { formatStaffLabel } from '../../data/initialData.js'
+import { formatStaffLabel } from '../../utils/display.js'
 import { createLog, getLogs } from '../../services/api.js'
 
 export default function NhatKyCaTruc({ onToast }) {

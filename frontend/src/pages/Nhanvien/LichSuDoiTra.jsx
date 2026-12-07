@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import StatusBadge from '../../components/StatusBadge.jsx'
-import { formatStaffLabel } from '../../data/initialData.js'
+import { formatStaffLabel } from '../../utils/display.js'
 import { getExchangeReturnHistory } from '../../services/api.js'
 
 export default function LichSuDoiTra({ onToast }) {

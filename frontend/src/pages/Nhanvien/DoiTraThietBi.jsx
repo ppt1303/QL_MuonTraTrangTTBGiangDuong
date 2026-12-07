@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import Icon from '../../components/Icon.jsx'
-import { formatStaffLabel, getLoaiName } from '../../data/initialData.js'
+import { formatStaffLabel, getLoaiName } from '../../utils/display.js'
 import {
   exchangeEquipment,
   getActiveBorrows,

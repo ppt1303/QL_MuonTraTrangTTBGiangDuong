@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Icon from './components/Icon.jsx'
-import { VIEW_META, formatStaffLabel, nowFormatted } from './data/initialData.js'
 import Login from './pages/Login.jsx'
+import { formatStaffLabel, nowFormatted } from './utils/display.js'
 import {
   clearAccessToken,
   getAccessToken,
@@ -22,6 +22,20 @@ import DoiTraThietBi from './pages/Nhanvien/DoiTraThietBi.jsx'
 import KhoTrangThietBi from './pages/Nhanvien/KhoTrangThietBi.jsx'
 import LichSuDoiTra from './pages/Nhanvien/LichSuDoiTra.jsx'
 import NhatKyCaTruc from './pages/Nhanvien/NhatKyCaTruc.jsx'
+
+const VIEW_TITLES = {
+  borrow: 'Cho mượn trang thiết bị',
+  'exchange-return': 'Đổi & Trả thiết bị',
+  inventory: 'Kho trang thiết bị',
+  history: 'Lịch sử đổi/trả',
+  incidents: 'Báo cáo sự cố',
+  logs: 'Nhật ký ca trực',
+  'admin-categories': 'Loại thiết bị',
+  'admin-equipment': 'Trang thiết bị',
+  'admin-accounts': 'Quản trị tài khoản',
+  'admin-tkb': 'Thời khóa biểu',
+  'admin-incidents': 'Quản trị sự cố',
+}
 
 const EMPTY_SUMMARY = {
   readyCount: 0,
@@ -451,7 +465,7 @@ export default function App() {
               <Icon name="menu" className="w-5 h-5" />
             </button>
             <h1 className="text-base sm:text-lg font-bold text-slate-900 truncate">
-              {VIEW_META[currentView]?.title || 'Cho mượn trang thiết bị'}
+              {VIEW_TITLES[currentView] || VIEW_TITLES.borrow}
             </h1>
           </div>
           <div className="flex items-center gap-2 shrink-0">

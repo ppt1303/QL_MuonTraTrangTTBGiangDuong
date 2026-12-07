@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../../components/Icon.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
-import {
-  formatIsoDate,
-  formatStaffLabel,
-  getLoaiName,
-  todayIsoDate,
-} from '../../data/initialData.js'
+import { formatIsoDate, formatStaffLabel, getLoaiName, todayIsoDate } from '../../utils/display.js'
 import {
   createBorrowRequest,
   getCategories,
