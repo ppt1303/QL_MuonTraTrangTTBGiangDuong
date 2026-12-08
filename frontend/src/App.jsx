@@ -16,21 +16,23 @@ import LichSuDoiTra from './pages/Nhanvien/LichSuDoiTra.jsx'
 import NhatKyCaTruc from './pages/Nhanvien/NhatKyCaTruc.jsx'
 
 const STAFF_NAV = [
-  { id: 'borrow', label: 'Cho mượn' },
-  { id: 'exchange-return', label: 'Đổi & Trả', badge: 'activeLoansCount' },
-  { id: 'inventory', label: 'Kho thiết bị' },
-  { id: 'history', label: 'Lịch sử' },
-  { id: 'incidents', label: 'Báo sự cố', badge: 'openIncidentsCount' },
-  { id: 'logs', label: 'Nhật ký' },
+  { path: '/borrow', label: 'Cho mượn' },
+  { path: '/exchange-return', label: 'Đổi & Trả', badge: 'activeLoansCount' },
+  { path: '/inventory', label: 'Kho thiết bị' },
+  { path: '/history', label: 'Lịch sử' },
+  { path: '/incidents', label: 'Báo sự cố', badge: 'openIncidentsCount' },
+  { path: '/logs', label: 'Nhật ký' },
 ]
 
 const ADMIN_NAV = [
-  { id: 'admin-categories', label: 'Loại thiết bị' },
-  { id: 'admin-equipment', label: 'Trang thiết bị' },
-  { id: 'admin-accounts', label: 'Tài khoản' },
-  { id: 'admin-tkb', label: 'Thời khóa biểu' },
-  { id: 'admin-incidents', label: 'Sự cố', badge: 'openIncidentsCount' },
+  { path: '/admin/categories', label: 'Loại thiết bị' },
+  { path: '/admin/equipment', label: 'Trang thiết bị' },
+  { path: '/admin/accounts', label: 'Tài khoản' },
+  { path: '/admin/tkb', label: 'Thời khóa biểu' },
+  { path: '/admin/incidents', label: 'Sự cố', badge: 'openIncidentsCount' },
 ]
+
+const normPath = (p) => p.replace(/\/+$/, '') || '/'
 
 const EMPTY_SUMMARY = {
   readyCount: 0,
@@ -50,10 +52,28 @@ const NOTICE_CLS = {
 export default function App() {
   const [session, setSession] = useState(null)
   const [initializing, setInitializing] = useState(() => Boolean(getAccessToken()))
-  const [view, setView] = useState('borrow')
+  const [path, setPath] = useState(() => normPath(window.location.pathname))
   const [notice, setNotice] = useState(null)
   const [summary, setSummary] = useState(EMPTY_SUMMARY)
   const timerRef = useRef(null)
+
+  const navItems = session?.LaAdmin ? ADMIN_NAV : STAFF_NAV
+  const defaultPath = session?.LaAdmin ? '/admin/equipment' : '/borrow'
+  const activePath = initializing
+    ? path
+    : !session
+      ? '/login'
+      : navItems.some((n) => n.path === path)
+        ? path
+        : defaultPath
+
+  const navigate = useCallback((to, replace = false) => {
+    const next = normPath(to)
+    if (next !== window.location.pathname) {
+      window.history[replace ? 'replaceState' : 'pushState'](null, '', next)
+    }
+    setPath(next)
+  }, [])
 
   const notify = useCallback((text, type = 'success') => {
     setNotice({ text, type })
@@ -68,14 +88,27 @@ export default function App() {
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
   useEffect(() => {
+    const onPop = () => setPath(normPath(window.location.pathname))
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
+  useEffect(() => {
+    if (!initializing && (path !== activePath || window.location.pathname !== activePath)) {
+      window.history.replaceState(null, '', activePath)
+    }
+  }, [initializing, activePath, path])
+
+  useEffect(() => {
     const onUnauth = () => {
       setSession(null)
       setSummary(EMPTY_SUMMARY)
+      navigate('/login', true)
       notify('Phiên đăng nhập đã hết hạn.', 'warning')
     }
     window.addEventListener('qltbgd:unauthorized', onUnauth)
     return () => window.removeEventListener('qltbgd:unauthorized', onUnauth)
-  }, [notify])
+  }, [navigate, notify])
 
   useEffect(() => {
     if (!getAccessToken()) return
@@ -84,7 +117,6 @@ export default function App() {
       .then((me) => {
         if (cancelled) return
         setSession(me)
-        setView(me.LaAdmin ? 'admin-equipment' : 'borrow')
       })
       .catch(() => {
         clearAccessToken()
@@ -99,11 +131,11 @@ export default function App() {
     let cancelled = false
     getDashboardSummary().then((data) => { if (!cancelled) setSummary(data) }).catch(() => {})
     return () => { cancelled = true }
-  }, [session, view])
+  }, [session, activePath])
 
   const handleLogin = (user) => {
     setSession(user)
-    setView(user.LaAdmin ? 'admin-equipment' : 'borrow')
+    navigate(user.LaAdmin ? '/admin/equipment' : '/borrow', true)
     notify(`Đã đăng nhập: ${user.Ten} (${user.MaNV}).`)
   }
 
@@ -111,25 +143,25 @@ export default function App() {
     await logout()
     setSession(null)
     setSummary(EMPTY_SUMMARY)
+    navigate('/login', true)
     notify('Đã đăng xuất.', 'warning')
   }
 
   if (initializing) return <div className="p-6 text-center text-slate-500">Đang kiểm tra phiên đăng nhập…</div>
   if (!session) return <Login onLogin={handleLogin} />
 
-  const navItems = session.LaAdmin ? ADMIN_NAV : STAFF_NAV
   const views = {
-    borrow: <ChoMuonThietBi currentStaff={session} onChanged={refreshSummary} onToast={notify} />,
-    'exchange-return': <DoiTraThietBi onChanged={refreshSummary} onToast={notify} />,
-    inventory: <KhoTrangThietBi onToast={notify} />,
-    history: <LichSuDoiTra onToast={notify} />,
-    incidents: <BaoCaoSuCo onChanged={refreshSummary} onToast={notify} />,
-    logs: <NhatKyCaTruc onToast={notify} />,
-    'admin-categories': <LoaiThietBi onChanged={refreshSummary} onToast={notify} />,
-    'admin-equipment': <TrangThietBi onChanged={refreshSummary} onToast={notify} />,
-    'admin-accounts': <QuanTriTaiKhoan currentStaffId={session.MaNV} onToast={notify} />,
-    'admin-tkb': <ThoiKhoaBieu onToast={notify} />,
-    'admin-incidents': <QuanTriSuCo onChanged={refreshSummary} onToast={notify} />,
+    '/borrow': <ChoMuonThietBi currentStaff={session} onChanged={refreshSummary} onToast={notify} />,
+    '/exchange-return': <DoiTraThietBi onChanged={refreshSummary} onToast={notify} />,
+    '/inventory': <KhoTrangThietBi onToast={notify} />,
+    '/history': <LichSuDoiTra onToast={notify} />,
+    '/incidents': <BaoCaoSuCo onChanged={refreshSummary} onToast={notify} />,
+    '/logs': <NhatKyCaTruc onToast={notify} />,
+    '/admin/categories': <LoaiThietBi onChanged={refreshSummary} onToast={notify} />,
+    '/admin/equipment': <TrangThietBi onChanged={refreshSummary} onToast={notify} />,
+    '/admin/accounts': <QuanTriTaiKhoan currentStaffId={session.MaNV} onToast={notify} />,
+    '/admin/tkb': <ThoiKhoaBieu onToast={notify} />,
+    '/admin/incidents': <QuanTriSuCo onChanged={refreshSummary} onToast={notify} />,
   }
 
   return (
@@ -146,15 +178,19 @@ export default function App() {
 
       <nav className="flex flex-wrap gap-1.5">
         {navItems.map((n) => (
-          <button
-            key={n.id}
-            type="button"
-            onClick={() => setView(n.id)}
-            className={`px-3 py-1.5 rounded border text-xs font-medium ${view === n.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}`}
+          <a
+            key={n.path}
+            href={n.path}
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return
+              e.preventDefault()
+              navigate(n.path)
+            }}
+            className={`px-3 py-1.5 rounded border text-xs font-medium ${activePath === n.path ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'}`}
           >
             {n.label}
             {n.badge && summary[n.badge] > 0 && ` (${summary[n.badge]})`}
-          </button>
+          </a>
         ))}
       </nav>
 
@@ -171,7 +207,7 @@ export default function App() {
         </div>
       )}
 
-      {views[view] || null}
+      {views[activePath] || null}
     </div>
   )
 }
