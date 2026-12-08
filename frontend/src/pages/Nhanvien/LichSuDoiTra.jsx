@@ -33,7 +33,7 @@ export default function LichSuDoiTra({ onToast }) {
           />
           <select value={statusFilter} onChange={(e) => { setLoading(true); setStatusFilter(e.target.value) }} className="border border-slate-300 rounded px-2.5 py-1 text-xs bg-white">
             <option value="ALL">Tất cả trạng thái</option>
-            {['Đã trả', 'Đã đổi', 'Hỏng/Mất'].map((s) => <option key={s} value={s}>{s}</option>)}
+            {['Đã trả', 'Đã đổi'].map((s) => <option key={s} value={s}>{s}</option>)}
           </select>
         </div>
       </div>

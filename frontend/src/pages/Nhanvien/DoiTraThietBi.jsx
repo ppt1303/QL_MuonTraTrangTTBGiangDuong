@@ -128,7 +128,6 @@ export default function DoiTraThietBi({ onChanged, onToast }) {
             </select>
             <select value={modal.oldStatus} onChange={(e) => setModal((m) => ({ ...m, oldStatus: e.target.value }))} className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white">
               <option value="Hỏng">Hỏng</option>
-              <option value="Đang bảo trì">Đang bảo trì</option>
               <option value="Sẵn sàng">Sẵn sàng</option>
             </select>
             <input type="text" placeholder="Lý do đổi thiết bị" value={modal.reason} onChange={(e) => setModal((m) => ({ ...m, reason: e.target.value }))} className="w-full border border-slate-300 rounded px-2.5 py-1.5" />
