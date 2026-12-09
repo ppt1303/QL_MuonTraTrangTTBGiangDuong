@@ -113,7 +113,7 @@ export default function QuanTriSuCo({ onChanged, onToast }) {
             <div className="font-semibold">Giải quyết sự cố {modal.sc.MaSC} ({modal.sc.MaTB})</div>
             <textarea rows={3} placeholder="Nội dung đã xử lý" value={modal.xuLy} onChange={(e) => setModal((m) => ({ ...m, xuLy: e.target.value }))} className="w-full border border-slate-300 rounded p-2" />
             <select value={modal.status} onChange={(e) => setModal((m) => ({ ...m, status: e.target.value }))} className="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white">
-              {['Sẵn sàng', 'Đang bảo trì', 'Hỏng', 'Mất'].map((s) => <option key={s} value={s}>{s}</option>)}
+              {['Sẵn sàng', 'Hỏng', 'Mất'].map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setModal(null)} className="px-3 py-1.5 rounded border border-slate-300">Hủy</button>
