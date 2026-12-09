@@ -53,13 +53,20 @@ export default function QuanTriTaiKhoan({ currentStaffId, onToast }) {
       <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-lg p-3 grid grid-cols-1 sm:grid-cols-6 gap-2" noValidate>
         <input type="text" placeholder="Mã NV" value={form.maNV} onChange={setField('maNV')} className={INPUT} />
         <input type="text" placeholder="Họ và tên" value={form.ten} onChange={setField('ten')} className={INPUT} />
-        <input type="text" placeholder="Chức vụ" value={form.chucVu} onChange={setField('chucVu')} className={INPUT} />
+
+        <select value={form.chucVu} onChange={(e) => {const chucVu = e.target.value;setForm((f) => ({...f,chucVu,laAdmin: chucVu === 'Tổ trưởng',}));}}className={INPUT}>
+    <option value="Nhân viên">Nhân viên</option>
+    <option value="Tổ trưởng">Tổ trưởng</option>
+  </select>
+
+
+
         <input type="text" placeholder="SĐT" value={form.sdt} onChange={setField('sdt')} className={INPUT} />
         <input type="text" placeholder="Mật khẩu" value={form.matKhau} onChange={setField('matKhau')} className={INPUT} />
-        <select value={form.laAdmin ? '1' : '0'} onChange={(e) => setForm((f) => ({ ...f, laAdmin: e.target.value === '1' }))} className={INPUT}>
+        {/* <select value={form.laAdmin ? '1' : '0'} onChange={(e) => setForm((f) => ({ ...f, laAdmin: e.target.value === '1' }))} className={INPUT}>
           <option value="0">Nhân viên trực</option>
           <option value="1">Quản trị viên</option>
-        </select>
+        </select> */}
         <div className="sm:col-span-6 flex justify-end">
           <button type="submit" disabled={busy} className="px-3 py-1.5 rounded bg-slate-900 text-white text-xs font-medium disabled:opacity-60">
             {busy ? 'Đang tạo…' : 'Tạo tài khoản'}
